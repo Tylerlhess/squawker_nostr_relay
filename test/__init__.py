@@ -9,7 +9,9 @@ from nostr_relay.util import Periodic
 
 Config.load(os.path.join(os.path.dirname(__file__), "./test_config.yaml"), reload=True)
 
-from aionostr.event import Event, PrivateKey
+from aionostr.event import Event
+from aionostr.key import PrivateKey
+from aionostr.key import PublicKey
 
 PK1 = "f6d7c79924aa815d0d408bc28c1a23af208209476c1b7691df96f7d7b72a2753"
 PK2 = "8f50290eaa19f3cefc831270f3c2b5ddd3f26d11b0b72bc957067d6811bc618d"
@@ -58,7 +60,7 @@ class BaseTestsWithStorage(unittest.IsolatedAsyncioTestCase):
     ):
         if pubkey is None:
             private_key = PrivateKey(bytes.fromhex(privkey))
-            pubkey = private_key.pubkey.serialize()[1:].hex()
+            pubkey = private_key.public_key.raw_bytes.hex()
 
         evt = Event(
             kind=kind,

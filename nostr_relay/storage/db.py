@@ -126,6 +126,7 @@ class DBStorage(BaseStorage):
             self.db_url,
             json_deserializer=json_loads,
             json_serializer=json_dumps,
+            poolclass=sa.pool.NullPool,
             pool_pre_ping=True,
             **self.sqlalchemy_options,
         )

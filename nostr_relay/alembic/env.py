@@ -75,7 +75,7 @@ async def run_migrations_online() -> None:
         engine_from_config(
             Config.get("storage", {}),
             prefix="sqlalchemy.",
-            poolclass=pool.QueuePool,
+            poolclass=pool.NullPool,
             future=True,
         )
     )
