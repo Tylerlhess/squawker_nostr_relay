@@ -1,50 +1,60 @@
-This is a Python 3.9+ implementation of a [nostr](https://github.com/nostr-protocol/nostr) relay.
+# squawker-nostr-relay
 
-## Features
+Python Nostr relay with optional Squawker storage (Ravencoin + IPFS).
 
-* Stores data in LMDB, SQLite or Postgresql. See [Storage](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/storage.md)
-* [Scalable](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/performance.md) to thousands of concurrent clients
-* [Dynamic allow/deny lists](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/dynamic_lists.md)
-* Configurable garbage collector
-* Configurable [event validators](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/storage.md)
-* [Full-text indexing](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/fulltext.md)
-* Can serve as a NIP-05 [identity provider](https://code.pobblelabs.org/fossil/nostr_relay/wiki?name=idp)
-* Support for NIP-42 [authentication](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/authentication.md)
-* Support for [rate-limiting](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/rate_limits.md)
-* Supports more NIPs than any other relay implementation:
-    * [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md) – basic protocol
-    * [NIP-02](https://github.com/nostr-protocol/nips/blob/master/02.md) – contact lists
-    * [NIP-05](https://github.com/nostr-protocol/nips/blob/master/05.md) – verifying identity
-    * [NIP-09](https://github.com/nostr-protocol/nips/blob/master/09.md) – deletion events
-    * [NIP-11](https://github.com/nostr-protocol/nips/blob/master/11.md) – relay metadata
-    * [NIP-12](https://github.com/nostr-protocol/nips/blob/master/12.md) – generic tags
-    * [NIP-15](https://github.com/nostr-protocol/nips/blob/master/15.md) – EOSE
-    * [NIP-20](https://github.com/nostr-protocol/nips/blob/master/20.md) – command results
-    * [NIP-26](https://github.com/nostr-protocol/nips/blob/master/26.md) – delegated events
-    * [NIP-33](https://github.com/nostr-protocol/nips/blob/master/33.md) – parameterized replaceable events
-    * [NIP-40](https://github.com/nostr-protocol/nips/blob/master/40.md) – expiration events
-    * [NIP-42](https://github.com/nostr-protocol/nips/blob/master/42.md) – [authentication](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/authentication.md)
-    * [NIP-50](https://github.com/nostr-protocol/nips/blob/master/50.md) – [full-text search](https://code.pobblelabs.org/fossil/nostr_relay/doc/tip/docs/fulltext.md)
-    * [NIP-65](https://github.com/nostr-protocol/nips/blob/master/65.md) – Relay lists
-* Pluggable features, allowing you to use nostr_relay as a library for your own custom implementation
+This is a fork of [nostr_relay](https://code.pobblelabs.org/fossil/nostr_relay) by Dave St.Germain. The import package name stays `nostr_relay`. The PyPI distribution name is `squawker-nostr-relay` so it does not collide with upstream `nostr-relay`.
 
+## Install
 
-## Installation
+```bash
+pip install squawker-nostr-relay
+```
 
-`pip install nostr-relay`
+## Run
 
-To run:
+```bash
+squawker-nostr-relay serve
+# or: nostr-relay serve
+```
 
-`nostr-relay serve`
+To change the database path and other settings, create a YAML config (see [`nostr_relay/config.yaml`](nostr_relay/config.yaml)) and run:
 
-to change the location of the database and other settings, create a yaml config file that looks [like this](https://code.pobblelabs.org/fossil/nostr_relay/file?name=nostr_relay/config.yaml):
+```bash
+squawker-nostr-relay -c /path/to/config.yaml serve
+```
 
-and run with `nostr-relay -c /path/to/config.yaml serve`
+Then add `ws://127.0.0.1:6969` to your relay list. Use TLS in production.
 
+## Squawker / Ravencoin storage
 
-Then add `ws://127.0.0.1:6969` to your relay list.
+Optional extras:
 
-(obviously, in production you should use a TLS certificate)
+```bash
+pip install 'squawker-nostr-relay[rvn]'
+```
 
-Visit [the nostr-relay fossil repository](https://code.pobblelabs.org/fossil/nostr_relay) for more information.
+In the config, set the storage backend to `nostr_relay.storage.rvn.RVNStorage` and enable the Ravencoin / IPFS options. The default config ships with Squawker recording `active: false`.
 
+## Features (from upstream)
+
+* Stores data in LMDB, SQLite or Postgresql
+* Scalable to thousands of concurrent clients
+* Dynamic allow/deny lists
+* Configurable garbage collector and event validators
+* Full-text indexing
+* NIP-05 identity provider support
+* NIP-42 authentication
+* Rate limiting
+* NIPs: 1, 2, 5, 9, 11, 12, 15, 20, 26, 33, 40, 42, 50, 65
+
+## Fork changes (1.13.1)
+
+* SQLAlchemy 2.x async engines: `NullPool` for file/Postgres; `StaticPool` for SQLite `:memory:`
+* Tests updated for the current aionostr key API
+* PyPI package renamed to `squawker-nostr-relay`
+
+## License
+
+BSD 3-Clause. Copyright (c) 2022, Dave St.Germain. Fork maintained by Tyler Hess.
+
+Upstream docs: https://code.pobblelabs.org/fossil/nostr_relay

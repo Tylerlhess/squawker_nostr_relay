@@ -122,14 +122,23 @@ class DBStorage(BaseStorage):
             int(self.options.pop("num_concurrent_reqs", 10))
         )
 
-        self.db = create_async_engine(
-            self.db_url,
-            json_deserializer=json_loads,
-            json_serializer=json_dumps,
-            poolclass=sa.pool.NullPool,
-            pool_pre_ping=True,
+        # Async engines reject QueuePool. NullPool is fine for file/Postgres URLs.
+        # SQLite :memory: needs StaticPool so every checkout shares one DB.
+        engine_kwargs = {
+            "json_deserializer": json_loads,
+            "json_serializer": json_dumps,
             **self.sqlalchemy_options,
-        )
+        }
+        if ":memory:" in self.db_url:
+            engine_kwargs["poolclass"] = sa.pool.StaticPool
+            connect_args = dict(engine_kwargs.pop("connect_args", {}) or {})
+            connect_args.setdefault("check_same_thread", False)
+            engine_kwargs["connect_args"] = connect_args
+        else:
+            engine_kwargs.setdefault("poolclass", sa.pool.NullPool)
+            engine_kwargs.setdefault("pool_pre_ping", True)
+
+        self.db = create_async_engine(self.db_url, **engine_kwargs)
         self.log.info("Connected to %s", self.db.url)
 
         metadata = get_metadata()
